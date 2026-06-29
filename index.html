@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlphaForge AI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --neon-blue: #00d4ff;
+    --neon-purple: #7c3aed;
+    --neon-green: #00ff88;
+    --neon-amber: #ffaa00;
+    --neon-red: #ff4444;
+    --bg-deep: #020408;
+    --bg-card: #0a0f1a;
+    --bg-card2: #0d1526;
+    --border-glow: rgba(0,212,255,0.2);
+    --text-bright: #e8f4ff;
+    --text-muted: #5a7a9a;
+    --font: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-deep);
+    color: var(--text-bright);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Particle canvas */
+  #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+  .app { position: relative; z-index: 1; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(2,4,8,0.9);
+    border-bottom: 1px solid var(--border-glow);
+    backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-size: 1.4rem; font-weight: 900; letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .logo span { font-weight: 300; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+    font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--neon-blue); }
+  .nav-badge {
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    color: #000; font-size: 0.75rem; font-weight: 700;
+    padding: 0.35rem 0.9rem; border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center; padding: 4rem 2rem 2rem;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 20px; padding: 0.35rem 1rem; font-size: 0.75rem;
+    color: var(--neon-blue); margin-bottom: 1.5rem; letter-spacing: 0.5px;
+  }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--neon-green); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.4)} }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.1;
+    margin-bottom: 1rem; letter-spacing: -1px;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-purple) 60%, #ff6ec7 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub { color: var(--text-muted); font-size: 1rem; max-width: 500px; margin: 0 auto 2.5rem; line-height: 1.7; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+  .stat-item { text-align: center; }
+  .stat-val { font-size: 1.8rem; font-weight: 800; font-family: var(--mono); }
+  .stat-val.green { color: var(--neon-green); }
+  .stat-val.blue { color: var(--neon-blue); }
+  .stat-val.purple { color: #a78bfa; }
+  .stat-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.7px; margin-top: 0.2rem; }
+
+  /* SECTION */
+  .section { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-header {
+    display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;
+  }
+  .section-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.3px; }
+  .section-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-glow), transparent); }
+  .section-count {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--neon-blue);
+    background: rgba(0,212,255,0.08); border: 1px solid var(--border-glow);
+    padding: 0.2rem 0.6rem; border-radius: 4px;
+  }
+
+  /* BOT CARDS */
+  .bots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+
+  .bot-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 1.25rem;
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s, transform 0.2s;
+  }
+  .bot-card:hover { border-color: var(--border-glow); transform: translateY(-2px); }
+  .bot-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    border-radius: 16px 16px 0 0;
+  }
+  .bot-card.momentum::before { background: linear-gradient(90deg, var(--neon-blue), transparent); }
+  .bot-card.reversion::before { background: linear-gradient(90deg, var(--neon-green), transparent); }
+  .bot-card.breakout::before { background: linear-gradient(90deg, #a78bfa, transparent); }
+
+  .bot-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .bot-name { font-size: 0.95rem; font-weight: 700; }
+  .bot-strategy { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem; }
+  .bot-status { display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-dot.running { background: var(--neon-green); animation: pulse 1.5s infinite; }
+  .status-dot.testing { background: var(--neon-amber); animation: pulse 2s infinite; }
+  .status-dot.optimizing { background: #a78bfa; animation: pulse 1.8s infinite; }
+
+  .bot-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+  .metric { background: rgba(255,255,255,0.03); border-radius: 8px; padding: 0.6rem; }
+  .metric-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric-val { font-size: 1rem; font-weight: 700; font-family: var(--mono); margin-top: 0.2rem; }
+  .metric-val.good { color: var(--neon-green); }
+  .metric-val.warn { color: var(--neon-amber); }
+  .metric-val.blue { color: var(--neon-blue); }
+
+  .bot-log {
+    background: rgba(0,0,0,0.4); border-radius: 8px; padding: 0.75rem;
+    font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted);
+    min-height: 60px; border: 1px solid rgba(255,255,255,0.04);
+    line-height: 1.6;
+  }
+  .log-line { display: flex; gap: 0.5rem; margin-bottom: 0.2rem; }
+  .log-time { color: #2a4a6a; }
+  .log-msg.good { color: var(--neon-green); }
+  .log-msg.info { color: var(--neon-blue); }
+  .log-msg.warn { color: var(--neon-amber); }
+
+  /* Win rate bar */
+  .win-bar-wrap { margin-top: 1rem; }
+  .win-bar-label { display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 0.4rem; }
+  .win-bar-label span:first-child { color: var(--text-muted); }
+  .win-bar { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .win-bar-fill { height: 100%; border-radius: 3px; transition: width 1.5s ease; }
+  .fill-green { background: linear-gradient(90deg, var(--neon-green), #00cc6a); }
+  .fill-blue { background: linear-gradient(90deg, var(--neon-blue), #0099ff); }
+  .fill-purple { background: linear-gradient(90deg, #a78bfa, var(--neon-purple)); }
+
+  /* CHART SECTION */
+  .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+  @media(max-width: 700px) { .chart-grid { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 1.25rem;
+  }
+  .chart-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .chart-card-title { font-size: 0.9rem; font-weight: 600; }
+  .chart-tags { display: flex; gap: 0.5rem; }
+  .tag {
+    font-size: 0.68rem; padding: 0.2rem 0.6rem; border-radius: 4px;
+    font-weight: 600; letter-spacing: 0.3px;
+  }
+  .tag-green { background: rgba(0,255,136,0.12); color: var(--neon-green); }
+  .tag-blue { background: rgba(0,212,255,0.12); color: var(--neon-blue); }
+  .tag-amber { background: rgba(255,170,0,0.12); color: var(--neon-amber); }
+
+  .chart-wrap { position: relative; width: 100%; height: 200px; }
+
+  /* STRATEGY FEED */
+  .feed { display: flex; flex-direction: column; gap: 0.75rem; }
+  .feed-item {
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px; padding: 1rem 1.25rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    transition: border-color 0.2s;
+  }
+  .feed-item:hover { border-color: var(--border-glow); }
+  .feed-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+  .feed-icon.green { background: rgba(0,255,136,0.1); }
+  .feed-icon.blue { background: rgba(0,212,255,0.1); }
+  .feed-icon.purple { background: rgba(167,139,250,0.1); }
+  .feed-icon.amber { background: rgba(255,170,0,0.1); }
+  .feed-content { flex: 1; }
+  .feed-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .feed-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; }
+  .feed-meta { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+  .feed-badge {
+    font-family: var(--mono); font-size: 0.68rem; padding: 0.15rem 0.5rem;
+    border-radius: 4px; font-weight: 600;
+  }
+  .badge-green { background: rgba(0,255,136,0.1); color: var(--neon-green); border: 1px solid rgba(0,255,136,0.2); }
+  .badge-blue { background: rgba(0,212,255,0.1); color: var(--neon-blue); border: 1px solid rgba(0,212,255,0.2); }
+  .badge-red { background: rgba(255,68,68,0.1); color: var(--neon-red); border: 1px solid rgba(255,68,68,0.2); }
+  .badge-gray { background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); }
+
+  /* HALL OF FAME */
+  .hof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .hof-card {
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 1.25rem; text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hof-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+  }
+  .hof-rank { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+  .hof-crown { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .hof-name { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .hof-wr {
+    font-size: 2rem; font-weight: 900; font-family: var(--mono);
+    background: linear-gradient(135deg, var(--neon-green), var(--neon-blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 0.25rem;
+  }
+  .hof-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+  /* SCAN TABLE */
+  .scan-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .scan-table th {
+    text-align: right; padding: 0.6rem 0.75rem; font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .scan-table td { padding: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .scan-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .ticker { font-family: var(--mono); font-weight: 700; color: var(--neon-blue); }
+  .change-pos { color: var(--neon-green); font-family: var(--mono); }
+  .change-neg { color: var(--neon-red); font-family: var(--mono); }
+  .signal-bar { display: flex; align-items: center; gap: 0.4rem; }
+  .signal-fill { height: 4px; border-radius: 2px; }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    color: var(--text-muted); font-size: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  /* Animated progress bars */
+  .loading-bar { animation: loadbar 2s ease-in-out infinite; }
+  @keyframes loadbar { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* Scrolling ticker */
+  .ticker-wrap {
+    background: rgba(0,0,0,0.5); border-top: 1px solid rgba(0,212,255,0.1);
+    border-bottom: 1px solid rgba(0,212,255,0.1);
+    overflow: hidden; white-space: nowrap;
+    padding: 0.5rem 0; font-family: var(--mono); font-size: 0.75rem;
+  }
+  .ticker-inner { display: inline-block; animation: scrollticker 30s linear infinite; }
+  .ticker-item { display: inline-block; margin-right: 3rem; }
+  .ticker-item .pos { color: var(--neon-green); }
+  .ticker-item .neg { color: var(--neon-red); }
+  @keyframes scrollticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="app">
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Alpha<span>Forge</span> AI</div>
+  <div class="nav-links">
+    <a class="active">Bot Arena</a>
+    <a>Backtest</a>
+    <a>Strategies</a>
+    <a>Hall of Fame</a>
+  </div>
+  <div class="nav-badge">LIVE</div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner" id="tickerInner"></div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">
+    <span class="pulse-dot"></span>
+    3 בוטים פעילים · סריקה בזמן אמת
+  </div>
+  <h1>הפלטפורמה שמחפשת<br><em>אסטרטגיות בלתי מנוצחות</em></h1>
+  <p class="hero-sub">בינה מלאכותית מתמחה מריצה בקטסטים, בונה אסטרטגיות ומחפשת שיטות מסחר עם מעל 70% הצלחה</p>
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-val green" id="liveTrades">0</div>
+      <div class="stat-label">בקטסטים הורצו</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val blue" id="strategies">847</div>
+      <div class="stat-label">אסטרטגיות נבדקו</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val purple">12</div>
+      <div class="stat-label">עברו 70% הצלחה</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOT ARENA -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Bot Arena</div>
+    <div class="section-line"></div>
+    <div class="section-count">3 בוטים פעילים</div>
+  </div>
+
+  <div class="bots-grid">
+    <!-- BOT 1 -->
+    <div class="bot-card momentum">
+      <div class="bot-header">
+        <div>
+          <div class="bot-name">MOMENTUM-7X</div>
+          <div class="bot-strategy">מסחר מומנטום · S&P 500</div>
+        </div>
+        <div class="bot-status">
+          <div class="status-dot running"></div>
+          <span style="color: var(--neon-green); font-size:0.72rem;">פעיל</span>
+        </div>
+      </div>
+      <div class="bot-metrics">
+        <div class="metric">
+          <div class="metric-label">Win Rate</div>
+          <div class="metric-val good" id="m7-wr">73.2%</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Sharpe</div>
+          <div class="metric-val blue" id="m7-sh">2.14</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Max DD</div>
+          <div class="metric-val warn">-8.3%</div>
+        </div>
+      </div>
+      <div class="win-bar-wrap">
+        <div class="win-bar-label"><span>Win Rate</span><span id="m7-wrlabel" style="color:var(--neon-green)">73.2%</span></div>
+        <div class="win-bar"><div class="win-bar-fill fill-green" id="m7-bar" style="width:73.2%"></div></div>
+      </div>
+      <div class="bot-log" id="m7-log">
+        <div class="log-line"><span class="log-time">09:41</span><span class="log-msg good">▶ זיהוי מומנטום חיובי — SPY</span></div>
+        <div class="log-line"><span class="log-time">09:43</span><span class="log-msg info">↗ פריצת התנגדות 483.5</span></div>
+        <div class="log-line"><span class="log-time">09:46</span><span class="log-msg good">✓ כניסה בוצעה @ 483.8</span></div>
+      </div>
+    </div>
+
+    <!-- BOT 2 -->
+    <div class="bot-card reversion">
+      <div class="bot-header">
+        <div>
+          <div class="bot-name">REVERSION-AI</div>
+          <div class="bot-strategy">Mean Reversion · NASDAQ</div>
+        </div>
+        <div class="bot-status">
+          <div class="status-dot testing"></div>
+          <span style="color:var(--neon-amber);font-size:0.72rem;">בוחן</span>
+        </div>
+      </div>
+      <div class="bot-metrics">
+        <div class="metric">
+          <div class="metric-label">Win Rate</div>
+          <div class="metric-val good" id="rv-wr">68.9%</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Sharpe</div>
+          <div class="metric-val blue">1.87</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Max DD</div>
+          <div class="metric-val warn">-11.2%</div>
+        </div>
+      </div>
+      <div class="win-bar-wrap">
+        <div class="win-bar-label"><span>Win Rate</span><span style="color:var(--neon-amber)">68.9%</span></div>
+        <div class="win-bar"><div class="win-bar-fill fill-blue" style="width:68.9%"></div></div>
+      </div>
+      <div class="bot-log" id="rv-log">
+        <div class="log-line"><span class="log-time">09:38</span><span class="log-msg info">⊙ RSI(14) = 24.3 — oversold</span></div>
+        <div class="log-line"><span class="log-time">09:40</span><span class="log-msg info">⊙ Bollinger Band נגע — QQQ</span></div>
+        <div class="log-line"><span class="log-time">09:44</span><span class="log-msg warn">⚠ ממתין לאישור volume</span></div>
+      </div>
+    </div>
+
+    <!-- BOT 3 -->
+    <div class="bot-card breakout">
+      <div class="bot-header">
+        <div>
+          <div class="bot-name">BREAKOUT-X9</div>
+          <div class="bot-strategy">Breakout · מניות Tech</div>
+        </div>
+        <div class="bot-status">
+          <div class="status-dot optimizing"></div>
+          <span style="color:#a78bfa;font-size:0.72rem;">מייעל</span>
+        </div>
+      </div>
+      <div class="bot-metrics">
+        <div class="metric">
+          <div class="metric-label">Win Rate</div>
+          <div class="metric-val good" id="bx-wr">71.4%</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Sharpe</div>
+          <div class="metric-val blue">2.41</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Max DD</div>
+          <div class="metric-val warn">-6.7%</div>
+        </div>
+      </div>
+      <div class="win-bar-wrap">
+        <div class="win-bar-label"><span>Win Rate</span><span style="color:#a78bfa">71.4%</span></div>
+        <div class="win-bar"><div class="win-bar-fill fill-purple" style="width:71.4%"></div></div>
+      </div>
+      <div class="bot-log" id="bx-log">
+        <div class="log-line"><span class="log-time">09:42</span><span class="log-msg info">⊙ NVDA — דפוס Cup & Handle</span></div>
+        <div class="log-line"><span class="log-time">09:45</span><span class="log-msg good">▶ פריצה מעל 875 — אישור</span></div>
+        <div class="log-line"><span class="log-time">09:47</span><span class="log-msg good">✓ כניסה @ 875.3 · SL: 865</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Backtest Engine · תוצאות היסטוריות</div>
+    <div class="section-line"></div>
+    <div class="chart-tags" style="display:flex;gap:0.5rem">
+      <span class="tag tag-green">+127.4% YTD</span>
+      <span class="tag tag-blue">3Y Backtest</span>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div class="chart-card-title">P&L עקומה · MOMENTUM-7X</div>
+        <span class="tag tag-green">+127.4%</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="pnlChart" role="img" aria-label="P&L curve showing 127.4% growth over 3 years">Portfolio grew from 100K to 227K over 36 months.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div class="chart-card-title">השוואת Win Rate</div>
+        <span class="tag tag-blue">3 בוטים</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="wrChart" role="img" aria-label="Win rate comparison across 3 bots">Momentum 73.2%, Breakout 71.4%, Reversion 68.9%.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCAN TABLE -->
+  <div class="chart-card" style="margin-bottom:1rem;">
+    <div class="chart-card-header">
+      <div class="chart-card-title">סריקת מניות · אותות חיים</div>
+      <span class="tag tag-amber">עדכון אחרון: ממש עכשיו</span>
+    </div>
+    <table class="scan-table">
+      <thead>
+        <tr>
+          <th>סמל</th><th>מחיר</th><th>שינוי</th><th>אות</th><th>Win Rate</th><th>ביטחון</th>
+        </tr>
+      </thead>
+      <tbody id="scanBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- STRATEGY FEED -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Live Strategy Feed</div>
+    <div class="section-line"></div>
+    <div class="section-count">עדכון חי</div>
+  </div>
+  <div class="feed" id="stratFeed"></div>
+</div>
+
+<!-- HALL OF FAME -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title">Hall of Fame · אסטרטגיות מנצחות</div>
+    <div class="section-line"></div>
+    <div class="section-count">70%+ Win Rate</div>
+  </div>
+  <div class="hof-grid">
+    <div class="hof-card">
+      <div class="hof-rank">#1 כל הזמנים</div>
+      <div class="hof-crown">👑</div>
+      <div class="hof-name">Dual Momentum SPY</div>
+      <div class="hof-wr">79.3%</div>
+      <div class="hof-sub">Sharpe 2.87 · 847 עסקאות</div>
+    </div>
+    <div class="hof-card">
+      <div class="hof-rank">#2 השבוע</div>
+      <div class="hof-crown">🥈</div>
+      <div class="hof-name">Breakout NVDA / AMD</div>
+      <div class="hof-wr">76.1%</div>
+      <div class="hof-sub">Sharpe 2.41 · 324 עסקאות</div>
+    </div>
+    <div class="hof-card">
+      <div class="hof-rank">#3 חדש</div>
+      <div class="hof-crown">🥉</div>
+      <div class="hof-name">RSI Reversal QQQ</div>
+      <div class="hof-wr">74.8%</div>
+      <div class="hof-sub">Sharpe 2.19 · 512 עסקאות</div>
+    </div>
+    <div class="hof-card">
+      <div class="hof-rank">#4 יציב</div>
+      <div class="hof-crown">⭐</div>
+      <div class="hof-name">Opening Range Break</div>
+      <div class="hof-wr">71.9%</div>
+      <div class="hof-sub">Sharpe 1.98 · 1,204 עסקאות</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  AlphaForge AI © 2024 · כל הנתונים הם לצרכי סימולציה ומחקר בלבד · אין באמור המלצת השקעה
+</footer>
+
+</div>
+
+<!-- SCRIPTS -->
+<script>
+// PARTICLES
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * 2000, y: Math.random() * 1000,
+    vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+    r: Math.random() * 1.5 + 0.3,
+    a: Math.random() * 0.4 + 0.05
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,180,255,${p.a})`;
+    ctx.fill();
+  });
+  // Lines between close particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0,180,255,${0.06 * (1 - d/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// TICKER
+const tickers = [
+  {s:'SPY',p:'483.82',c:'+0.74%',pos:true},{s:'QQQ',p:'421.15',c:'+1.12%',pos:true},
+  {s:'NVDA',p:'875.30',c:'+3.21%',pos:true},{s:'AAPL',p:'189.45',c:'-0.32%',pos:false},
+  {s:'TSLA',p:'238.90',c:'+2.18%',pos:true},{s:'MSFT',p:'412.70',c:'+0.55%',pos:true},
+  {s:'AMD',p:'162.40',c:'+4.35%',pos:true},{s:'META',p:'498.20',c:'+1.78%',pos:true},
+  {s:'AMZN',p:'183.60',c:'-0.41%',pos:false},{s:'GOOGL',p:'162.30',c:'+0.92%',pos:true},
+];
+function buildTicker() {
+  const inner = document.getElementById('tickerInner');
+  let html = '';
+  for (let rep = 0; rep < 2; rep++) {
+    tickers.forEach(t => {
+      const cls = t.pos ? 'pos' : 'neg';
+      html += `<span class="ticker-item">${t.s} <strong style="color:var(--text-bright)">${t.p}</strong> <span class="${cls}">${t.c}</span></span>`;
+    });
+  }
+  inner.innerHTML = html;
+}
+buildTicker();
+
+// P&L CHART
+const months = [];
+const pnlData = [100000];
+for (let i = 1; i <= 36; i++) {
+  const d = new Date(2022, 0 + i, 1);
+  months.push(d.toLocaleDateString('he', {month:'short', year:'2-digit'}));
+  const prev = pnlData[pnlData.length - 1];
+  pnlData.push(Math.round(prev * (1 + (Math.random() * 0.06 - 0.015))));
+}
+new Chart(document.getElementById('pnlChart'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [{
+      label: 'Portfolio Value',
+      data: pnlData,
+      borderColor: '#00d4ff',
+      borderWidth: 2,
+      pointRadius: 0,
+      fill: true,
+      backgroundColor: 'rgba(0,212,255,0.07)',
+      tension: 0.4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#5a7a9a', font: { size: 10 }, maxTicksLimit: 8 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { ticks: { color: '#5a7a9a', font: { size: 10 }, callback: v => '$' + (v/1000).toFixed(0) + 'K' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+
+// WIN RATE CHART
+new Chart(document.getElementById('wrChart'), {
+  type: 'bar',
+  data: {
+    labels: ['MOMENTUM-7X', 'BREAKOUT-X9', 'REVERSION-AI'],
+    datasets: [{
+      label: 'Win Rate %',
+      data: [73.2, 71.4, 68.9],
+      backgroundColor: ['rgba(0,255,136,0.7)', 'rgba(167,139,250,0.7)', 'rgba(0,212,255,0.7)'],
+      borderColor: ['#00ff88', '#a78bfa', '#00d4ff'],
+      borderWidth: 1, borderRadius: 6
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { min: 60, max: 80, ticks: { color: '#5a7a9a', font: { size: 10 }, callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { ticks: { color: '#8aabcc', font: { size: 10 } }, grid: { display: false } }
+    }
+  }
+});
+
+// SCAN TABLE
+const scanData = [
+  {s:'NVDA',p:'875.30',c:'+3.21%',pos:true,signal:'BUY',wr:79,conf:92},
+  {s:'AMD',p:'162.40',c:'+4.35%',pos:true,signal:'BUY',wr:74,conf:85},
+  {s:'SPY',p:'483.82',c:'+0.74%',pos:true,signal:'HOLD',wr:71,conf:68},
+  {s:'QQQ',p:'421.15',c:'+1.12%',pos:true,signal:'BUY',wr:73,conf:81},
+  {s:'TSLA',p:'238.90',c:'+2.18%',pos:true,signal:'WATCH',wr:65,conf:58},
+  {s:'AAPL',p:'189.45',c:'-0.32%',pos:false,signal:'SELL',wr:62,conf:71},
+];
+function renderScan() {
+  const body = document.getElementById('scanBody');
+  body.innerHTML = scanData.map(r => {
+    const sc = r.signal === 'BUY' ? 'var(--neon-green)' : r.signal === 'SELL' ? 'var(--neon-red)' : 'var(--neon-amber)';
+    return `<tr>
+      <td class="ticker">${r.s}</td>
+      <td style="font-family:var(--mono)">${r.p}</td>
+      <td class="${r.pos ? 'change-pos' : 'change-neg'}">${r.c}</td>
+      <td><span style="color:${sc};font-weight:700;font-size:0.78rem">${r.signal}</span></td>
+      <td style="font-family:var(--mono);color:var(--neon-green)">${r.wr}%</td>
+      <td>
+        <div class="signal-bar">
+          <div class="signal-fill" style="width:${r.conf}px;background:${sc};opacity:0.7"></div>
+          <span style="font-size:0.7rem;color:var(--text-muted)">${r.conf}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+renderScan();
+
+// STRATEGY FEED
+const feedItems = [
+  {icon:'⚡',cls:'green',title:'MOMENTUM-7X מצא אסטרטגיה חדשה',desc:'גילוי: מומנטום כפול על SPY + VIX נמוך מתחת ל-15 — תוצאות בקטסט מרשימות בטווח 3 שנים אחרונות',wr:'73.2%',trades:'312',dd:'-8.1%',time:'לפני 2 דק'},
+  {icon:'🔍',cls:'blue',title:'REVERSION-AI מייעל פרמטרים',desc:'בדיקת 847 קומבינציות RSI + BB על QQQ — חיפוש הגדרת אובר-סולד אופטימלית עם פחות FALSE signals',wr:'68.9%',trades:'204',dd:'-11.2%',time:'לפני 5 דק'},
+  {icon:'💥',cls:'purple',title:'BREAKOUT-X9 זיהה פריצה ב-NVDA',desc:'דפוס Cup & Handle קלאסי עם volume גדול פי 2.3 מהממוצע — ביטחון גבוה לפריצה מעל 880',wr:'71.4%',trades:'89',dd:'-6.7%',time:'לפני 8 דק'},
+  {icon:'🏆',cls:'amber',title:'אסטרטגיה חדשה עברה 70% Win Rate',desc:'Opening Range Breakout על S&P 500 ב-15 דקות הראשונות עם אשר EMA — נכנסת ל-Hall of Fame',wr:'72.1%',trades:'1104',dd:'-5.9%',time:'לפני 14 דק'},
+];
+function renderFeed() {
+  document.getElementById('stratFeed').innerHTML = feedItems.map(f => `
+    <div class="feed-item">
+      <div class="feed-icon ${f.cls}">${f.icon}</div>
+      <div class="feed-content">
+        <div class="feed-title">${f.title}</div>
+        <div class="feed-desc">${f.desc}</div>
+        <div class="feed-meta">
+          <span class="feed-badge badge-green">WR: ${f.wr}</span>
+          <span class="feed-badge badge-blue">עסקאות: ${f.trades}</span>
+          <span class="feed-badge badge-red">DD: ${f.dd}</span>
+          <span class="feed-badge badge-gray">${f.time}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+renderFeed();
+
+// LIVE COUNTER
+let tradeCount = 1243;
+setInterval(() => {
+  tradeCount += Math.floor(Math.random() * 3 + 1);
+  document.getElementById('liveTrades').textContent = tradeCount.toLocaleString('he');
+}, 1800);
+
+// FLUCTUATING WIN RATES
+function fluc(base, range) { return (base + (Math.random() - 0.5) * range).toFixed(1); }
+setInterval(() => {
+  const wr = fluc(73.2, 0.4);
+  document.getElementById('m7-wr').textContent = wr + '%';
+  document.getElementById('m7-wrlabel').textContent = wr + '%';
+  document.getElementById('m7-bar').style.width = wr + '%';
+  document.getElementById('bx-wr').textContent = fluc(71.4, 0.4) + '%';
+  document.getElementById('rv-wr').textContent = fluc(68.9, 0.5) + '%';
+}, 3000);
+
+// BOT LOG UPDATES
+const m7msgs = [
+  ['good','▶ מומנטום חיובי — SPY'],['info','↗ פריצת רמה 484.1'],['good','✓ כניסה נוספת @ 484.2'],
+  ['info','⊙ EMA200 תמיכה חזקה'],['good','▶ סגירת פוזיציה + 1.4%']
+];
+const bxmsgs = [
+  ['good','▶ פריצה ב-NVDA מאושרת'],['info','⊙ Volume +180% מהממוצע'],['good','✓ כניסה @ 876.5'],
+  ['info','⊙ גילוי דפוס AMD'],['good','▶ SL עודכן ל-869']
+];
+function addLog(id, msgs) {
+  const log = document.getElementById(id);
+  const msg = msgs[Math.floor(Math.random() * msgs.length)];
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const div = document.createElement('div');
+  div.className = 'log-line';
+  div.innerHTML = `<span class="log-time">${t}</span><span class="log-msg ${msg[0]}">${msg[1]}</span>`;
+  log.insertBefore(div, log.firstChild);
+  if (log.children.length > 4) log.removeChild(log.lastChild);
+}
+setInterval(() => addLog('m7-log', m7msgs), 4000);
+setInterval(() => addLog('bx-log', bxmsgs), 5500);
+</script>
+</body>
+</html>
