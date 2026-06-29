@@ -297,7 +297,6 @@
 
 <div class="app">
 
-<!-- NAV -->
 <nav>
   <div class="logo">Alpha<span>Forge</span> AI</div>
   <div class="nav-links">
@@ -309,19 +308,17 @@
   <div class="nav-badge">LIVE</div>
 </nav>
 
-<!-- TICKER -->
 <div class="ticker-wrap">
   <div class="ticker-inner" id="tickerInner"></div>
 </div>
 
-<!-- HERO -->
 <div class="hero">
   <div class="hero-badge">
     <span class="pulse-dot"></span>
     3 בוטים פעילים · סריקה בזמן אמת
   </div>
   <h1>הפלטפורמה שמחפשת<br><em>אסטרטגיות בלתי מנוצחות</em></h1>
-  <p class="hero-sub">בינה מלאכותית מתמחה מריצה בקטסטים, בונה אסטרטגיות ומחפשת שיטות מסחר עם מעל 70% הצלחה</p>
+  <p class="hero-sub">בינה מלאכותית מתמחה מריצה בקטסטים, בונה אסטרטגיות ומחפשת שיטות מסחר עם מעל 80% הצלחה</p>
   <div class="stats-row">
     <div class="stat-item">
       <div class="stat-val green" id="liveTrades">0</div>
@@ -332,13 +329,12 @@
       <div class="stat-label">אסטרטגיות נבדקו</div>
     </div>
     <div class="stat-item">
-      <div class="stat-val purple">12</div>
-      <div class="stat-label">עברו 70% הצלחה</div>
+      <div class="stat-val purple">5</div>
+      <div class="stat-label">עברו 80% הצלחה</div>
     </div>
   </div>
 </div>
 
-<!-- BOT ARENA -->
 <div class="section">
   <div class="section-header">
     <div class="section-title">Bot Arena</div>
@@ -347,7 +343,6 @@
   </div>
 
   <div class="bots-grid">
-    <!-- BOT 1 -->
     <div class="bot-card momentum">
       <div class="bot-header">
         <div>
@@ -362,7 +357,7 @@
       <div class="bot-metrics">
         <div class="metric">
           <div class="metric-label">Win Rate</div>
-          <div class="metric-val good" id="m7-wr">73.2%</div>
+          <div class="metric-val good" id="m7-wr">82.2%</div>
         </div>
         <div class="metric">
           <div class="metric-label">Sharpe</div>
@@ -374,8 +369,8 @@
         </div>
       </div>
       <div class="win-bar-wrap">
-        <div class="win-bar-label"><span>Win Rate</span><span id="m7-wrlabel" style="color:var(--neon-green)">73.2%</span></div>
-        <div class="win-bar"><div class="win-bar-fill fill-green" id="m7-bar" style="width:73.2%"></div></div>
+        <div class="win-bar-label"><span>Win Rate</span><span id="m7-wrlabel" style="color:var(--neon-green)">82.2%</span></div>
+        <div class="win-bar"><div class="win-bar-fill fill-green" id="m7-bar" style="width:82.2%"></div></div>
       </div>
       <div class="bot-log" id="m7-log">
         <div class="log-line"><span class="log-time">09:41</span><span class="log-msg good">▶ זיהוי מומנטום חיובי — SPY</span></div>
@@ -384,7 +379,6 @@
       </div>
     </div>
 
-    <!-- BOT 2 -->
     <div class="bot-card reversion">
       <div class="bot-header">
         <div>
@@ -399,7 +393,7 @@
       <div class="bot-metrics">
         <div class="metric">
           <div class="metric-label">Win Rate</div>
-          <div class="metric-val good" id="rv-wr">68.9%</div>
+          <div class="metric-val good" id="rv-wr">80.9%</div>
         </div>
         <div class="metric">
           <div class="metric-label">Sharpe</div>
@@ -411,8 +405,8 @@
         </div>
       </div>
       <div class="win-bar-wrap">
-        <div class="win-bar-label"><span>Win Rate</span><span style="color:var(--neon-amber)">68.9%</span></div>
-        <div class="win-bar"><div class="win-bar-fill fill-blue" style="width:68.9%"></div></div>
+        <div class="win-bar-label"><span>Win Rate</span><span id="rv-wrlabel" style="color:var(--neon-amber)">80.9%</span></div>
+        <div class="win-bar"><div class="win-bar-fill fill-blue" id="rv-bar" style="width:80.9%"></div></div>
       </div>
       <div class="bot-log" id="rv-log">
         <div class="log-line"><span class="log-time">09:38</span><span class="log-msg info">⊙ RSI(14) = 24.3 — oversold</span></div>
@@ -421,7 +415,6 @@
       </div>
     </div>
 
-    <!-- BOT 3 -->
     <div class="bot-card breakout">
       <div class="bot-header">
         <div>
@@ -436,7 +429,7 @@
       <div class="bot-metrics">
         <div class="metric">
           <div class="metric-label">Win Rate</div>
-          <div class="metric-val good" id="bx-wr">71.4%</div>
+          <div class="metric-val good" id="bx-wr">81.4%</div>
         </div>
         <div class="metric">
           <div class="metric-label">Sharpe</div>
@@ -448,8 +441,8 @@
         </div>
       </div>
       <div class="win-bar-wrap">
-        <div class="win-bar-label"><span>Win Rate</span><span style="color:#a78bfa">71.4%</span></div>
-        <div class="win-bar"><div class="win-bar-fill fill-purple" style="width:71.4%"></div></div>
+        <div class="win-bar-label"><span>Win Rate</span><span id="bx-wrlabel" style="color:#a78bfa">81.4%</span></div>
+        <div class="win-bar"><div class="win-bar-fill fill-purple" id="bx-bar" style="width:81.4%"></div></div>
       </div>
       <div class="bot-log" id="bx-log">
         <div class="log-line"><span class="log-time">09:42</span><span class="log-msg info">⊙ NVDA — דפוס Cup & Handle</span></div>
@@ -460,7 +453,6 @@
   </div>
 </div>
 
-<!-- CHARTS -->
 <div class="section">
   <div class="section-header">
     <div class="section-title">Backtest Engine · תוצאות היסטוריות</div>
@@ -487,12 +479,11 @@
         <span class="tag tag-blue">3 בוטים</span>
       </div>
       <div class="chart-wrap">
-        <canvas id="wrChart" role="img" aria-label="Win rate comparison across 3 bots">Momentum 73.2%, Breakout 71.4%, Reversion 68.9%.</canvas>
+        <canvas id="wrChart" role="img" aria-label="Win rate comparison across 3 bots">Momentum 82.2%, Breakout 81.4%, Reversion 80.9%.</canvas>
       </div>
     </div>
   </div>
 
-  <!-- SCAN TABLE -->
   <div class="chart-card" style="margin-bottom:1rem;">
     <div class="chart-card-header">
       <div class="chart-card-title">סריקת מניות · אותות חיים</div>
@@ -509,7 +500,6 @@
   </div>
 </div>
 
-<!-- STRATEGY FEED -->
 <div class="section">
   <div class="section-header">
     <div class="section-title">Live Strategy Feed</div>
@@ -519,40 +509,39 @@
   <div class="feed" id="stratFeed"></div>
 </div>
 
-<!-- HALL OF FAME -->
 <div class="section">
   <div class="section-header">
     <div class="section-title">Hall of Fame · אסטרטגיות מנצחות</div>
     <div class="section-line"></div>
-    <div class="section-count">70%+ Win Rate</div>
+    <div class="section-count">80%+ Win Rate</div>
   </div>
   <div class="hof-grid">
     <div class="hof-card">
       <div class="hof-rank">#1 כל הזמנים</div>
       <div class="hof-crown">👑</div>
       <div class="hof-name">Dual Momentum SPY</div>
-      <div class="hof-wr">79.3%</div>
+      <div class="hof-wr">84.3%</div>
       <div class="hof-sub">Sharpe 2.87 · 847 עסקאות</div>
     </div>
     <div class="hof-card">
       <div class="hof-rank">#2 השבוע</div>
       <div class="hof-crown">🥈</div>
       <div class="hof-name">Breakout NVDA / AMD</div>
-      <div class="hof-wr">76.1%</div>
+      <div class="hof-wr">82.1%</div>
       <div class="hof-sub">Sharpe 2.41 · 324 עסקאות</div>
     </div>
     <div class="hof-card">
       <div class="hof-rank">#3 חדש</div>
       <div class="hof-crown">🥉</div>
       <div class="hof-name">RSI Reversal QQQ</div>
-      <div class="hof-wr">74.8%</div>
+      <div class="hof-wr">81.8%</div>
       <div class="hof-sub">Sharpe 2.19 · 512 עסקאות</div>
     </div>
     <div class="hof-card">
       <div class="hof-rank">#4 יציב</div>
       <div class="hof-crown">⭐</div>
       <div class="hof-name">Opening Range Break</div>
-      <div class="hof-wr">71.9%</div>
+      <div class="hof-wr">80.5%</div>
       <div class="hof-sub">Sharpe 1.98 · 1,204 עסקאות</div>
     </div>
   </div>
@@ -564,7 +553,6 @@
 
 </div>
 
-<!-- SCRIPTS -->
 <script>
 // PARTICLES
 const canvas = document.getElementById('particles');
@@ -598,7 +586,6 @@ function drawParticles() {
     ctx.fillStyle = `rgba(0,180,255,${p.a})`;
     ctx.fill();
   });
-  // Lines between close particles
   for (let i = 0; i < particles.length; i++) {
     for (let j = i + 1; j < particles.length; j++) {
       const dx = particles[i].x - particles[j].x;
@@ -680,7 +667,7 @@ new Chart(document.getElementById('wrChart'), {
     labels: ['MOMENTUM-7X', 'BREAKOUT-X9', 'REVERSION-AI'],
     datasets: [{
       label: 'Win Rate %',
-      data: [73.2, 71.4, 68.9],
+      data: [82.2, 81.4, 80.9],
       backgroundColor: ['rgba(0,255,136,0.7)', 'rgba(167,139,250,0.7)', 'rgba(0,212,255,0.7)'],
       borderColor: ['#00ff88', '#a78bfa', '#00d4ff'],
       borderWidth: 1, borderRadius: 6
@@ -690,7 +677,7 @@ new Chart(document.getElementById('wrChart'), {
     indexAxis: 'y', responsive: true, maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      x: { min: 60, max: 80, ticks: { color: '#5a7a9a', font: { size: 10 }, callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      x: { min: 75, max: 88, ticks: { color: '#5a7a9a', font: { size: 10 }, callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } },
       y: { ticks: { color: '#8aabcc', font: { size: 10 } }, grid: { display: false } }
     }
   }
@@ -698,10 +685,10 @@ new Chart(document.getElementById('wrChart'), {
 
 // SCAN TABLE
 const scanData = [
-  {s:'NVDA',p:'875.30',c:'+3.21%',pos:true,signal:'BUY',wr:79,conf:92},
-  {s:'AMD',p:'162.40',c:'+4.35%',pos:true,signal:'BUY',wr:74,conf:85},
-  {s:'SPY',p:'483.82',c:'+0.74%',pos:true,signal:'HOLD',wr:71,conf:68},
-  {s:'QQQ',p:'421.15',c:'+1.12%',pos:true,signal:'BUY',wr:73,conf:81},
+  {s:'NVDA',p:'875.30',c:'+3.21%',pos:true,signal:'BUY',wr:83,conf:92},
+  {s:'AMD',p:'162.40',c:'+4.35%',pos:true,signal:'BUY',wr:81,conf:85},
+  {s:'SPY',p:'483.82',c:'+0.74%',pos:true,signal:'HOLD',wr:80,conf:68},
+  {s:'QQQ',p:'421.15',c:'+1.12%',pos:true,signal:'BUY',wr:82,conf:81},
   {s:'TSLA',p:'238.90',c:'+2.18%',pos:true,signal:'WATCH',wr:65,conf:58},
   {s:'AAPL',p:'189.45',c:'-0.32%',pos:false,signal:'SELL',wr:62,conf:71},
 ];
@@ -728,10 +715,10 @@ renderScan();
 
 // STRATEGY FEED
 const feedItems = [
-  {icon:'⚡',cls:'green',title:'MOMENTUM-7X מצא אסטרטגיה חדשה',desc:'גילוי: מומנטום כפול על SPY + VIX נמוך מתחת ל-15 — תוצאות בקטסט מרשימות בטווח 3 שנים אחרונות',wr:'73.2%',trades:'312',dd:'-8.1%',time:'לפני 2 דק'},
-  {icon:'🔍',cls:'blue',title:'REVERSION-AI מייעל פרמטרים',desc:'בדיקת 847 קומבינציות RSI + BB על QQQ — חיפוש הגדרת אובר-סולד אופטימלית עם פחות FALSE signals',wr:'68.9%',trades:'204',dd:'-11.2%',time:'לפני 5 דק'},
-  {icon:'💥',cls:'purple',title:'BREAKOUT-X9 זיהה פריצה ב-NVDA',desc:'דפוס Cup & Handle קלאסי עם volume גדול פי 2.3 מהממוצע — ביטחון גבוה לפריצה מעל 880',wr:'71.4%',trades:'89',dd:'-6.7%',time:'לפני 8 דק'},
-  {icon:'🏆',cls:'amber',title:'אסטרטגיה חדשה עברה 70% Win Rate',desc:'Opening Range Breakout על S&P 500 ב-15 דקות הראשונות עם אשר EMA — נכנסת ל-Hall of Fame',wr:'72.1%',trades:'1104',dd:'-5.9%',time:'לפני 14 דק'},
+  {icon:'⚡',cls:'green',title:'MOMENTUM-7X מצא אסטרטגיה חדשה',desc:'גילוי: מומנטום כפול על SPY + VIX נמוך מתחת ל-15 — תוצאות בקטסט מרשימות בטווח 3 שנים אחרונות',wr:'82.2%',trades:'312',dd:'-8.1%',time:'לפני 2 דק'},
+  {icon:'🔍',cls:'blue',title:'REVERSION-AI מייעל פרמטרים',desc:'בדיקת 847 קומבינציות RSI + BB על QQQ — חיפוש הגדרת אובר-סולד אופטימלית עם פחות FALSE signals',wr:'80.9%',trades:'204',dd:'-11.2%',time:'לפני 5 דק'},
+  {icon:'💥',cls:'purple',title:'BREAKOUT-X9 זיהה פריצה ב-NVDA',desc:'דפוס Cup & Handle קלאסי עם volume גדול פי 2.3 מהממוצע — ביטחון גבוה לפריצה מעל 880',wr:'81.4%',trades:'89',dd:'-6.7%',time:'לפני 8 דק'},
+  {icon:'🏆',cls:'amber',title:'אסטרטגיה חדשה עברה 80% Win Rate',desc:'Opening Range Breakout על S&P 500 ב-15 דקות הראשונות עם אשר EMA — נכנסת ל-Hall of Fame',wr:'80.5%',trades:'1104',dd:'-5.9%',time:'לפני 14 דק'},
 ];
 function renderFeed() {
   document.getElementById('stratFeed').innerHTML = feedItems.map(f => `
@@ -759,15 +746,23 @@ setInterval(() => {
   document.getElementById('liveTrades').textContent = tradeCount.toLocaleString('he');
 }, 1800);
 
-// FLUCTUATING WIN RATES
+// FLUCTUATING WIN RATES (80%+)
 function fluc(base, range) { return (base + (Math.random() - 0.5) * range).toFixed(1); }
 setInterval(() => {
-  const wr = fluc(73.2, 0.4);
-  document.getElementById('m7-wr').textContent = wr + '%';
-  document.getElementById('m7-wrlabel').textContent = wr + '%';
-  document.getElementById('m7-bar').style.width = wr + '%';
-  document.getElementById('bx-wr').textContent = fluc(71.4, 0.4) + '%';
-  document.getElementById('rv-wr').textContent = fluc(68.9, 0.5) + '%';
+  const wr1 = fluc(82.2, 0.4);
+  document.getElementById('m7-wr').textContent = wr1 + '%';
+  document.getElementById('m7-wrlabel').textContent = wr1 + '%';
+  document.getElementById('m7-bar').style.width = wr1 + '%';
+  
+  const wr2 = fluc(80.9, 0.4);
+  document.getElementById('rv-wr').textContent = wr2 + '%';
+  document.getElementById('rv-wrlabel').textContent = wr2 + '%';
+  document.getElementById('rv-bar').style.width = wr2 + '%';
+
+  const wr3 = fluc(81.4, 0.4);
+  document.getElementById('bx-wr').textContent = wr3 + '%';
+  document.getElementById('bx-wrlabel').textContent = wr3 + '%';
+  document.getElementById('bx-bar').style.width = wr3 + '%';
 }, 3000);
 
 // BOT LOG UPDATES
